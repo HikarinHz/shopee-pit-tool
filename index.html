@@ -190,9 +190,9 @@
       color: #1e293b;
       flex: 1.2;
     }
-    input[type="checkbox"] {
-      width: 26px;
-      height: 26px;
+    input[type="checkbox"], input[type="radio"] {
+      width: 24px;
+      height: 24px;
       accent-color: var(--primary);
       cursor: pointer;
     }
@@ -517,20 +517,44 @@
 
     <!-- 零食類區塊 -->
     <div id="block_snack" class="card" style="display:none;">
-      <h2>品項與排除備註 (勾選加入)</h2>
+      <h2>品項與備註 (勾選加入)</h2>
 
       <div class="item-group">
-        <label class="order-label" style="margin-bottom:6px;"><input type="checkbox" id="chk_snack_foil"> 鋁箔包</label>
+        <label class="order-label" style="margin-bottom:8px;"><input type="checkbox" id="chk_snack_foil"> 鋁箔包</label>
+        <div class="row" style="margin-bottom:8px; gap:20px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:1.05rem; font-weight:700; color:#334155;">
+            <input type="radio" name="mode_snack_foil" value="exclude" checked onchange="updateSnackPlaceholder('foil')"> 不要的
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:1.05rem; font-weight:700; color:#334155;">
+            <input type="radio" name="mode_snack_foil" value="include" onchange="updateSnackPlaceholder('foil')"> 需要的
+          </label>
+        </div>
         <input type="text" id="note_snack_foil" placeholder="填入不要的品項 (例如: 麥香)">
       </div>
 
       <div class="item-group">
-        <label class="order-label" style="margin-bottom:6px;"><input type="checkbox" id="chk_snack_can"> 鋁罐</label>
+        <label class="order-label" style="margin-bottom:8px;"><input type="checkbox" id="chk_snack_can"> 鋁罐</label>
+        <div class="row" style="margin-bottom:8px; gap:20px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:1.05rem; font-weight:700; color:#334155;">
+            <input type="radio" name="mode_snack_can" value="exclude" checked onchange="updateSnackPlaceholder('can')"> 不要的
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:1.05rem; font-weight:700; color:#334155;">
+            <input type="radio" name="mode_snack_can" value="include" onchange="updateSnackPlaceholder('can')"> 需要的
+          </label>
+        </div>
         <input type="text" id="note_snack_can" placeholder="填入不要的品項 (例如: 可樂)">
       </div>
 
       <div class="item-group">
-        <label class="order-label" style="margin-bottom:6px;"><input type="checkbox" id="chk_snack_food"> 零食</label>
+        <label class="order-label" style="margin-bottom:8px;"><input type="checkbox" id="chk_snack_food"> 零食</label>
+        <div class="row" style="margin-bottom:8px; gap:20px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:1.05rem; font-weight:700; color:#334155;">
+            <input type="radio" name="mode_snack_food" value="exclude" checked onchange="updateSnackPlaceholder('food')"> 不要的
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:1.05rem; font-weight:700; color:#334155;">
+            <input type="radio" name="mode_snack_food" value="include" onchange="updateSnackPlaceholder('food')"> 需要的
+          </label>
+        </div>
         <input type="text" id="note_snack_food" placeholder="填入不要的品項 (例如: 海苔、王子麵)">
       </div>
 
@@ -586,6 +610,19 @@
       document.querySelectorAll('.nav-tab')[1].classList.add('active');
       document.getElementById('tab-order').classList.add('active');
     }
+  }
+
+  function updateSnackPlaceholder(type) {
+    var modeElem = document.querySelector('input[name="mode_snack_' + type + '"]:checked');
+    var mode = modeElem ? modeElem.value : 'exclude';
+    var input = document.getElementById('note_snack_' + type);
+    var example = type === 'foil' ? '麥香' : (type === 'can' ? '可樂' : '海苔、王子麵');
+    if (mode === 'include') {
+      input.placeholder = '填入需要的品項 (例如: ' + example + ')';
+    } else {
+      input.placeholder = '填入不要的品項 (例如: ' + example + ')';
+    }
+    updateOrder();
   }
 
   // --- 分頁一：新鮮屋處理邏輯 ---
@@ -723,23 +760,31 @@
       lines.push('時間：' + curDateStr);
       lines.push('\n品項:');
 
-      function addSnackItem(chkId, noteId, label) {
+      function addSnackItem(chkId, modeName, noteId, label) {
         if (document.getElementById(chkId).checked) {
           lines.push(label);
           var rawNote = document.getElementById(noteId).value.trim();
           if (rawNote) {
             rawNote = rawNote.replace(/^\(+|\)+$/g, '').trim();
-            if (!rawNote.endsWith('不用')) {
-              rawNote = rawNote + ' 不用';
+            var modeElem = document.querySelector('input[name="' + modeName + '"]:checked');
+            var mode = modeElem ? modeElem.value : 'exclude';
+            if (mode === 'include') {
+              if (!rawNote.endsWith('需要') && !rawNote.endsWith('要')) {
+                rawNote = rawNote + ' 需要';
+              }
+            } else {
+              if (!rawNote.endsWith('不用') && !rawNote.endsWith('不要')) {
+                rawNote = rawNote + ' 不用';
+              }
             }
             lines.push('(' + rawNote + ')');
           }
         }
       }
 
-      addSnackItem('chk_snack_foil', 'note_snack_foil', '鋁箔包');
-      addSnackItem('chk_snack_can', 'note_snack_can', '鋁罐');
-      addSnackItem('chk_snack_food', 'note_snack_food', '零食');
+      addSnackItem('chk_snack_foil', 'mode_snack_foil', 'note_snack_foil', '鋁箔包');
+      addSnackItem('chk_snack_can', 'mode_snack_can', 'note_snack_can', '鋁罐');
+      addSnackItem('chk_snack_food', 'mode_snack_food', 'note_snack_food', '零食');
 
       var snackStockNum = document.getElementById('snack_stock_num').value.trim();
       var snackStockUnit = document.getElementById('snack_stock_unit').value;
