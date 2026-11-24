@@ -18,4 +18,5 @@
 
 ## 使用方式
 
-直接以瀏覽器開啟 `index.html` 即可使用，或透過 GitHub Pages 免費部署成線上網頁工具。
+- 🌐 **線上免安裝使用**：[點此開啟 PIT 統一作業小工具](https://hikarinhz.github.io/shopee-pit-tool/)
+- 💻 **本地離線使用**：直接以瀏覽器開啟 `index.html` 即可。
