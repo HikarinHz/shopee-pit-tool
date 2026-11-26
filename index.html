@@ -219,6 +219,20 @@
     .btn-small:active {
       background: #cbd5e1;
     }
+    .btn-tag {
+      background: #e6f9ed;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      cursor: pointer;
+    }
+    .btn-tag:active {
+      background: var(--primary);
+      color: #ffffff;
+    }
     .btn-del {
       height: 52px;
       width: 52px;
@@ -387,12 +401,15 @@
       <h2>🔺 咖啡豆</h2>
       <div class="row" style="margin-bottom:0;">
         <div class="col">
-          <label>用量 (包)</label>
-          <input type="number" id="bean_used" inputmode="numeric" placeholder="0">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="margin-bottom:0;">用量 (包)</label>
+            <button type="button" class="btn-tag" onclick="setBeanUsed('半')">+ 半包</button>
+          </div>
+          <input type="text" id="bean_used" placeholder="0 或 半">
         </div>
         <div class="col">
           <label>庫存 (包)</label>
-          <input type="number" id="bean_stock" inputmode="numeric" placeholder="0">
+          <input type="text" id="bean_stock" placeholder="0">
         </div>
       </div>
     </div>
@@ -625,6 +642,12 @@
     updateOrder();
   }
 
+  function setBeanUsed(val) {
+    var input = document.getElementById('bean_used');
+    input.value = val;
+    updateFresh();
+  }
+
   // --- 分頁一：新鮮屋處理邏輯 ---
   function buildBatch(name, b1, q1, b2, q2) {
     var lines = [];
@@ -649,6 +672,12 @@
     var b_u = document.getElementById('bean_used').value.trim();
     var b_s = document.getElementById('bean_stock').value.trim();
 
+    function formatBean(val) {
+      if (!val) return '包';
+      if (val.endsWith('包')) return val;
+      return val + '包';
+    }
+
     var text = '【PIT統一_新鮮屋 & 咖啡豆 回報】\n\n' +
       '🔺' + curDateStr + '今日用量\n' +
       '綠茶－' + u_gt + '瓶\n' +
@@ -659,8 +688,8 @@
       sm + '\n\n' +
       mk + '\n   \n' +
       '🔺' + curDateStr + '咖啡豆  \n' +
-      '用量：' + b_u + '包\n' +
-      '庫存：' + b_s + '包';
+      '用量：' + formatBean(b_u) + '\n' +
+      '庫存：' + formatBean(b_s);
 
     document.getElementById('output_fresh').value = text;
   }
