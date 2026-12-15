@@ -463,7 +463,7 @@
       <div class="order-row">
         <label class="order-label"><input type="checkbox" id="chk_towel"> 擦手紙</label>
         <div class="input-unit-box order-qty-wrap">
-          <input type="number" id="qty_towel" value="10" inputmode="numeric"><span>包</span>
+          <input type="number" id="qty_towel" value="10" inputmode="numeric"><span>箱</span>
         </div>
       </div>
 
@@ -753,7 +753,7 @@
         lines.push('抽取衛生紙*' + document.getElementById('qty_tissue').value.trim() + '箱');
       }
       if (document.getElementById('chk_towel').checked) {
-        lines.push('擦手紙*' + document.getElementById('qty_towel').value.trim() + '包');
+        lines.push('擦手紙*' + document.getElementById('qty_towel').value.trim() + '箱');
       }
       if (document.getElementById('chk_alcohol_toilet').checked) {
         lines.push('酒精(廁所)*' + document.getElementById('qty_alcohol_toilet').value.trim() + '箱');
