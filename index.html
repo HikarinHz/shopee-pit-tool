@@ -145,6 +145,17 @@
       white-space: nowrap;
       margin-left: 2px;
     }
+    .input-unit-box select {
+      width: auto;
+      height: 100%;
+      border: none;
+      background: transparent;
+      padding: 0 2px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
     input[type="text"], input[type="number"], select {
       width: 100%;
       height: 52px;
@@ -475,11 +486,11 @@
         </div>
       </div>
 
-      <!-- 酒精(一般) - 單位：瓶 -->
+      <!-- 酒精(一般) - 單位：箱 -->
       <div class="order-row">
         <label class="order-label"><input type="checkbox" id="chk_alcohol_normal"> 酒精(一般)</label>
         <div class="input-unit-box order-qty-wrap">
-          <input type="number" id="qty_alcohol_normal" value="3" inputmode="numeric"><span>瓶</span>
+          <input type="number" id="qty_alcohol_normal" value="3" inputmode="numeric"><span>箱</span>
         </div>
       </div>
 
@@ -493,7 +504,7 @@
       <div class="order-row">
         <label class="order-label"><input type="checkbox" id="chk_handsoap"> 洗手乳</label>
         <div class="input-unit-box order-qty-wrap">
-          <input type="number" id="qty_handsoap" value="1" inputmode="numeric"><span>瓶</span>
+          <input type="number" id="qty_handsoap" value="1" inputmode="numeric"><span>箱</span>
         </div>
       </div>
 
@@ -508,7 +519,11 @@
               <input type="text" class="bag-size" placeholder="尺寸(如30*40)">
             </div>
             <div class="col input-unit-box" style="flex:1;">
-              <input type="number" class="bag-qty" value="12" inputmode="numeric"><span>箱</span>
+              <input type="number" class="bag-qty" value="12" inputmode="numeric">
+              <select class="bag-unit">
+                <option value="箱" selected>箱</option>
+                <option value="袋">袋</option>
+              </select>
             </div>
             <button type="button" class="btn-del" onclick="removeBagRow(this)" style="display:none;">✕</button>
           </div>
@@ -701,12 +716,13 @@
     div.className = 'row bag-item-row';
     div.style.gap = '8px';
     div.innerHTML = '<div class="col" style="flex:1.4;"><input type="text" class="bag-size" placeholder="尺寸(如30*40)"></div>' +
-                    '<div class="col input-unit-box" style="flex:1;"><input type="number" class="bag-qty" value="12" inputmode="numeric"><span>箱</span></div>' +
+                    '<div class="col input-unit-box" style="flex:1;"><input type="number" class="bag-qty" value="12" inputmode="numeric"><select class="bag-unit"><option value="箱" selected>箱</option><option value="袋">袋</option></select></div>' +
                     '<button type="button" class="btn-del" onclick="removeBagRow(this)">✕</button>';
     container.appendChild(div);
 
-    div.querySelectorAll('input').forEach(function(i) {
+    div.querySelectorAll('input, select').forEach(function(i) {
       i.addEventListener('input', updateOrder);
+      i.addEventListener('change', updateOrder);
     });
     checkBagDelBtns();
     updateOrder();
@@ -759,21 +775,22 @@
         lines.push('酒精(廁所)*' + document.getElementById('qty_alcohol_toilet').value.trim() + '箱');
       }
       if (document.getElementById('chk_alcohol_normal').checked) {
-        lines.push('酒精(一般)*' + document.getElementById('qty_alcohol_normal').value.trim() + '瓶');
+        lines.push('酒精(一般)*' + document.getElementById('qty_alcohol_normal').value.trim() + '箱');
       }
       if (document.getElementById('chk_soap').checked) {
         lines.push('洗碗精*' + document.getElementById('qty_soap').value.trim() + '瓶');
       }
       if (document.getElementById('chk_handsoap').checked) {
-        lines.push('洗手乳*' + document.getElementById('qty_handsoap').value.trim() + '瓶');
+        lines.push('洗手乳*' + document.getElementById('qty_handsoap').value.trim() + '箱');
       }
 
       if (document.getElementById('chk_bag').checked) {
         document.querySelectorAll('.bag-item-row').forEach(function(row) {
           var sz = row.querySelector('.bag-size').value.trim();
           var qt = row.querySelector('.bag-qty').value.trim();
+          var unit = row.querySelector('.bag-unit').value;
           var szPart = sz ? '(' + sz + ')' : '';
-          lines.push('塑膠袋' + szPart + '*' + qt + '箱');
+          lines.push('塑膠袋' + szPart + '*' + qt + unit);
         });
       }
 
